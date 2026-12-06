@@ -1,0 +1,113 @@
+{
+  "name": "aptly",
+  "base_image": "harbor.windmaker.net/limani/base",
+  "maintainer": {
+    "name": "Álvaro",
+    "surname": "Castellano Vela",
+    "email": "alvaro@windmaker.net"
+  },
+  "required_repositories": {
+    "name": "aptly",
+    "apt_sources": {
+      "types": [
+        "deb"
+      ],
+      "uris": [
+        "http://repo.aptly.info/release"
+      ],
+      "suites": [
+        "resolute"
+      ],
+      "components": [
+        "main"
+      ],
+      "architectures": [
+        "amd64"
+      ],
+      "gpg_keyring": "/etc/apt/keyrings/aptly.gpg"
+    },
+    "gpg_keyring": {
+      "name": "aptly",
+      "content": {
+        "type": "key",
+        "data": [
+          "EE727D4449467F0E"
+        ]
+      }
+    }
+  },
+  "packages": [
+    {
+      "name": "aptly-api",
+      "version": "1.6.3"
+    },
+    {
+      "name": "gnupg",
+      "version": "2.4.8-4ubuntu3.1"
+    },
+    {
+      "name": "aptly",
+      "version": "1.6.3"
+    },
+    {
+      "name": "ca-certificates",
+      "version": "20261130ubuntu0.26.04.1"
+    }
+  ],
+  "copy": [
+    {
+      "source": "aptly/files/aptly.conf",
+      "destination": "/tmp/aptly.conf"
+    },
+    {
+      "source": "aptly/files/run_aptly_serve_and_api.sh",
+      "destination": "/usr/local/bin/run_aptly_serve_and_api.sh"
+    }
+  ],
+  "extra_commands": [
+    "mv /tmp/aptly.conf /etc/aptly.conf",
+    "chown root:aptly-api /etc/aptly.conf",
+    "chmod 640 /etc/aptly.conf",
+    "install -d -o aptly-api -g aptly-api -m 750 /var/lib/aptly",
+    "chmod +x /usr/local/bin/run_aptly_serve_and_api.sh"
+  ],
+  "user": "aptly-api",
+  "environment_variables": [
+    {
+      "name": "APTLY_CONFIG",
+      "value": "/etc/aptly.conf"
+    },
+    {
+      "name": "APTLY_SERVE_LISTEN",
+      "value": ":8080"
+    },
+    {
+      "name": "APTLY_API_LISTEN",
+      "value": ":8081"
+    },
+    {
+      "name": "APTLY_SERVE_RETRY_INTERVAL",
+      "value": "10"
+    }
+  ],
+  "exposed_ports": [
+    8080,
+    8081
+  ],
+  "command": [
+    "/usr/local/bin/run_aptly_serve_and_api.sh"
+  ],
+  "readme": {
+    "description": "Aptly image that publishes Debian repositories with aptly serve and exposes the aptly REST API with aptly api serve, both in the same container. Packages come from the official aptly repository (repo.aptly.info).",
+    "additional_features": [
+      "aptly serve listens on port 8080 (APTLY_SERVE_LISTEN) and serves the published repositories from /var/lib/aptly/public",
+      "aptly api serve listens on port 8081 (APTLY_API_LISTEN) with -no-lock, so the database is only locked per request and both processes can share it",
+      "aptly serve exits when there are no published repositories yet; the start script retries it every APTLY_SERVE_RETRY_INTERVAL seconds (default 10) until something is published through the API",
+      "If aptly api serve stops, the container stops too",
+      "Configuration in /etc/aptly.conf (APTLY_CONFIG) with root_dir /var/lib/aptly; mount a volume there to keep the database, pool and published repositories",
+      "Runs as the aptly-api user (created by the aptly-api package, home /var/lib/aptly-api); signing keys go in /var/lib/aptly-api/.gnupg",
+      "The API has no authentication: do not publish port 8081 outside trusted networks",
+      "Example: docker run -d -v aptly-data:/var/lib/aptly -v aptly-gnupg:/var/lib/aptly-api/.gnupg -p 8080:8080 -p 127.0.0.1:8081:8081 harbor.windmaker.net/aptly/aptly:latest"
+    ]
+  }
+}

@@ -1,0 +1,14 @@
+stages:
+  - build
+
+build_image:
+  stage: build
+  image: harbor.windmaker.net/limani/base_docker:latest
+  before_script:
+    - echo "$GIT_CRYPT_KEY_B64" | base64 -d | git-crypt unlock -
+    - source config/common.env
+    - source config/ci.env
+  script:
+    - export IMAGE_NAME=aptly
+    - export IS_BASE_IMAGE=1
+    - docker-build
