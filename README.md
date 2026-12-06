@@ -19,4 +19,4 @@ Additional features:
 - Configuration in /etc/aptly.conf (APTLY_CONFIG) with root_dir /var/lib/aptly; mount a volume there to keep the database, pool and published repositories
 - Runs as the aptly-api user (created by the aptly-api package, home /var/lib/aptly-api); signing keys go in /var/lib/aptly-api/.gnupg
 - The API has no authentication: do not publish port 8081 outside trusted networks
-- Example: docker run -d -v aptly-data:/var/lib/aptly -v aptly-gnupg:/var/lib/aptly-api/.gnupg -p 8080:8080 -p 127.0.0.1:8081:8081 harbor.windmaker.net/aptly/aptly:latest
+- Example: docker run -d -v aptly-data:/var/lib/aptly -v aptly-gnupg:/var/lib/aptly-api/.gnupg -p 8080:8080 -p 127.0.0.1:8081:8081 harbor.windmaker.net/services/aptly:1.6.3
